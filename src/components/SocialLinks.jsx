@@ -1,7 +1,8 @@
-import { Github, Instagram, Linkedin, Mail } from 'lucide-react'
+import { Github, Instagram, Linkedin, Mail, Globe } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
 
 const channels = [
+  ['Brand Buddies', PROFILE.businessUrl, Globe],
   ['GitHub', PROFILE.githubUrl, Github],
   ['Instagram', PROFILE.instagramUrl, Instagram],
   ['LinkedIn', PROFILE.linkedinUrl, Linkedin],

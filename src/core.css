@@ -202,3 +202,6 @@
 @media(max-width:760px){.portrait {width:78px;margin-right:5px}}
 
 .portrait img {width:100%;height:100%;object-fit:cover;transform:scale(1.72);transform-origin:49% 35%}
+.business-link {color:#ffab76;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#ffab7680}
+.business-link svg {vertical-align:middle}
+.business-link:hover {color:white}

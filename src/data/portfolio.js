@@ -1,10 +1,12 @@
 export const PROFILE = {
   name: 'VIHAAN CHHABRA',
   shortInitials: 'VC',
-  headlineSubtitle: 'Computer Science Engineer | AI/ML Enthusiast | Full Stack Developer',
-  footerTagline: 'Software Developer | AI/ML Enthusiast',
+  headlineSubtitle: 'Software Developer & Founder of Brand Buddies',
+  footerTagline: 'Software Developer · Founder of Brand Buddies',
+  businessUrl: 'https://brandbuddies.co.in/',
   cyclingRoles: [
     'Software Developer',
+    'Founder of Brand Buddies',
     'Full Stack Developer',
     'AI/ML Enthusiast',
     'Problem Solver',
