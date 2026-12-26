@@ -1,7 +1,8 @@
+import { useChapterNavigation } from './hooks/useChapterNavigation'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion'
 import { Info, X } from 'lucide-react'
-import Preloader from './components/Preloader'
+import { useScroll, useTransform } from 'framer-motion'
 import CustomCursor from './components/CustomCursor'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -13,9 +14,16 @@ import DevActivity from './components/DevActivity'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
-const UniverseScene = lazy(() => import('./components/Scene'))
+const CoreScene = lazy(() => import('./components/Scene'))
 
 export default function App() {
+  useChapterNavigation()
+  const [project,setProject] = useState(0)
+  const [skill,setSkill] = useState(0)
+  const [step,setStep] = useState(0)
+  const [open, setOpen] = useState(false)
+  const { scrollY, scrollYProgress } = useScroll()
+  const shade = useTransform(scrollY, [0, 300, 700], [0, .08, .25])
   const [toast, setToast] = useState('')
   const timerRef = useRef(null)
 
@@ -40,30 +48,23 @@ export default function App() {
           Skip to main content
         </a>
 
-        <Preloader />
+        <motion.div className="reading-progress" style={{ scaleX: scrollYProgress }} />
         <CustomCursor />
 
-        <Suspense
-          fallback={
-            <div className="scene-fallback" aria-hidden="true">
-              <div className="scene-fallback-orb orb-blue" />
-              <div className="scene-fallback-orb orb-violet" />
-            </div>
-          }
-        >
-          <UniverseScene />
+        <Suspense fallback={<div className="scene-fallback" aria-hidden="true" />}>
+          <CoreScene expanded={open} selection={{project,skill,step}} />
         </Suspense>
 
-        <div className="universe-vignette" aria-hidden="true" />
+        <motion.div style={{opacity:shade}} className="universe-vignette" aria-hidden="true" />
 
         <Navbar />
 
         <main id="main-content" tabIndex={-1}>
-          <Hero onNotify={handleNotify} />
+          <Hero open={open} toggle={() => setOpen(value => !value)} />
           <About />
-          <Projects onNotify={handleNotify} />
-          <TechStack />
-          <Journey />
+          <Projects index={project} select={setProject} onNotify={handleNotify} />
+          <TechStack index={skill} select={setSkill} />
+          <Journey index={step} select={setStep} />
           <DevActivity />
           <Contact onNotify={handleNotify} />
         </main>

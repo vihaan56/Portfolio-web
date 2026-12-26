@@ -32,6 +32,7 @@ export default function Footer({ onNotify }) {
             <span>GitHub</span>
           </a>
 
+          {PROFILE.linkedinUrl && (
           <button
             type="button"
             className="footer-link"
@@ -46,9 +47,11 @@ export default function Footer({ onNotify }) {
             }}
           >
             <Linkedin size={15} aria-hidden="true" />
-            <span>LinkedIn (Placeholder)</span>
+            <span>LinkedIn</span>
           </button>
+          )}
 
+          {PROFILE.emailPlaceholder && (
           <button
             type="button"
             className="footer-link"
@@ -63,8 +66,9 @@ export default function Footer({ onNotify }) {
             }}
           >
             <Mail size={15} aria-hidden="true" />
-            <span>Email (Placeholder)</span>
+            <span>Email</span>
           </button>
+          )}
         </nav>
 
         <div className="footer-right-col">

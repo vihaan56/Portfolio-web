@@ -1,18 +1,7 @@
 import { useId, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import {
-  Mail,
-  Github,
-  Linkedin,
-  ArrowUpRight,
-  Copy,
-  Check,
-  AlertCircle,
-  Send,
-} from 'lucide-react'
+import { Copy, Check, AlertCircle, Send } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
-import SectionHeading from './SectionHeading'
-import MagneticButton from './MagneticButton'
+import Chapter from './Chapter'
 
 const INITIAL_VALUES = { name: '', email: '', message: '' }
 
@@ -98,7 +87,7 @@ export default function Contact({ onNotify }) {
     }
 
     setStatusMessage(
-      'Form validated! No backend or email service is connected yet — replace emailPlaceholder in src/data/portfolio.js or use "Copy Message" below.'
+      'Your draft is ready. Use Copy Draft to take it with you.'
     )
   }
 
@@ -114,127 +103,16 @@ export default function Contact({ onNotify }) {
     }
   }
 
-  const handleEmailClick = () => {
-    if (PROFILE.emailPlaceholder) {
-      window.location.href = `mailto:${PROFILE.emailPlaceholder}`
-      return
-    }
-    onNotify?.(
-      `Email is a placeholder (${PROFILE.emailPlaceholderDisplay}) — update emailPlaceholder in src/data/portfolio.js.`
-    )
-  }
-
-  const handleLinkedInClick = () => {
-    if (PROFILE.linkedinUrl) {
-      window.open(PROFILE.linkedinUrl, '_blank', 'noopener,noreferrer')
-      return
-    }
-    onNotify?.('LinkedIn URL is a placeholder — update linkedinUrl in src/data/portfolio.js.')
-  }
-
-  return (
-    <section className="section-pad contact-section" id="contact" aria-labelledby="contact-heading">
-      <SectionHeading
-        number="06"
-        eyebrow="GET IN TOUCH"
-        title={
-          <span id="contact-heading">
-            Have an idea?{' '}
-            <span className="gradient-text">Let&apos;s build something amazing together.</span>
-          </span>
-        }
-        subtitle="Open to software engineering internships, AI/ML collaborations, and full-stack product opportunities."
-      />
-
-      <div className="contact-grid">
-        <motion.div
-          className="glass-card contact-info-card"
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-        >
-          <span className="card-micro-label">DIRECT CHANNELS</span>
-          <h3>Connect with Vihaan</h3>
-          <p className="contact-lead">
-            Whether you are recruiting for engineering roles, exploring an AI/ML build, or want to collaborate on a web product, feel free to reach out.
-          </p>
-
-          <div className="contact-cta-wrap">
-            <MagneticButton>
-              <button type="button" className="btn-primary" onClick={handleEmailClick}>
-                <Mail size={17} aria-hidden="true" />
-                <span>
-                  {PROFILE.emailPlaceholder ? PROFILE.emailPlaceholder : 'Email (Placeholder)'}
-                </span>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            </MagneticButton>
-          </div>
-
-          <ul className="contact-channel-list">
-            <li>
-              <a
-                href={PROFILE.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="channel-row"
-              >
-                <div className="channel-left">
-                  <Github size={18} aria-hidden="true" />
-                  <div>
-                    <strong>GitHub</strong>
-                    <span>github.com/{PROFILE.githubUsername}</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            </li>
-
-            <li>
-              <button type="button" onClick={handleLinkedInClick} className="channel-row">
-                <div className="channel-left">
-                  <Linkedin size={18} aria-hidden="true" />
-                  <div>
-                    <strong>LinkedIn</strong>
-                    <span>
-                      {PROFILE.linkedinUrl
-                        ? PROFILE.linkedinUrl
-                        : 'Placeholder — add LinkedIn profile URL'}
-                    </span>
-                  </div>
-                </div>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            </li>
-
-            <li>
-              <button type="button" onClick={handleEmailClick} className="channel-row">
-                <div className="channel-left">
-                  <Mail size={18} aria-hidden="true" />
-                  <div>
-                    <strong>Email</strong>
-                    <span>
-                      {PROFILE.emailPlaceholder || `${PROFILE.emailPlaceholderDisplay} (Placeholder)`}
-                    </span>
-                  </div>
-                </div>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            </li>
-          </ul>
-        </motion.div>
-
-        <motion.div
-          className="glass-card contact-form-card"
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5, delay: 0.08 }}
-        >
-          <span className="card-micro-label">MESSAGE COMPOSER</span>
-          <h3 id={`${formId}-title`}>Send a Note</h3>
-
+  return <Chapter id="contact" number="06" title="Contact">
+    <h3>Let's build<span>.</span></h3>
+    <p>I'm open to software engineering internships, AI collaborations and full-stack projects.</p>
+    <div className="switches">
+      <a className="action-line" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
+      {PROFILE.linkedinUrl && <a className="action-line" href={PROFILE.linkedinUrl}>LinkedIn ↗</a>}
+      {PROFILE.emailPlaceholder && <a className="action-line" href={'mailto:'+PROFILE.emailPlaceholder}>Email ↗</a>}
+    </div>
+    <details className="composer">
+      <summary id={formId+'-title'}>Draft a message</summary>
           <form
             className="contact-form"
             aria-labelledby={`${formId}-title`}
@@ -343,11 +221,9 @@ export default function Contact({ onNotify }) {
             </div>
 
             <p className="form-honesty-note">
-              Static frontend preview: connect Formspree, EmailJS, or your backend endpoint before production launch.
+              {PROFILE.emailPlaceholder ? 'Opens your email app.' : 'Copy your draft to use in a message. This form does not send email.'}
             </p>
           </form>
-        </motion.div>
-      </div>
-    </section>
-  )
+    </details>
+  </Chapter>
 }

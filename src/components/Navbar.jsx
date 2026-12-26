@@ -33,15 +33,15 @@ export default function Navbar() {
     <header className={`navbar-shell ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="navbar-inner">
         <a className="brand" href="#home" aria-label="Vihaan Chhabra — Back to top">
-          <span className="brand-mark">{PROFILE.shortInitials}</span>
+          <span className="brand-mark"><svg viewBox="0 0 48 34" width="46" fill="currentColor" aria-hidden="true"><path d="M0 3h8l9 19L26 3h8L20 32h-6zM36 3h12l-3 7H33zM26 25h19l-3 7H23z"/></svg></span>
           <span className="brand-name">
-            VIHAAN<span className="brand-muted">CHHABRA</span>
+            Digital Core
           </span>
         </a>
 
         <nav className="nav-desktop" aria-label="Primary">
           <ul className="nav-list">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.filter(item => item.id !== "contact").map((item) => {
               const isActive = activeId === item.id
               return (
                 <li key={item.id}>

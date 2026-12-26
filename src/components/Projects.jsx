@@ -1,125 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ExternalLink, Github, Info, X, CheckCircle2, ArrowUpRight } from 'lucide-react'
+import Chapter from './Chapter'
+import { Github, X, CheckCircle2, ArrowUpRight } from 'lucide-react'
 import { PROJECTS } from '../data/portfolio'
-import { useReducedMotionSafe } from '../hooks/useReducedMotionSafe'
-import SectionHeading from './SectionHeading'
+
+
 import ProjectPreview from './ProjectPreview'
 
-function TiltProjectCard({ project, index, onOpenDetail, onNotify }) {
-  const reducedMotion = useReducedMotionSafe()
-  const cardRef = useRef(null)
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 })
-
-  const handlePointerMove = (e) => {
-    if (reducedMotion || e.pointerType !== 'mouse' || !cardRef.current) return
-    const rect = cardRef.current.getBoundingClientRect()
-    const px = (e.clientX - rect.left) / rect.width
-    const py = (e.clientY - rect.top) / rect.height
-    setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 8,
-      gx: px * 100,
-      gy: py * 100,
-    })
-  }
-
-  const handlePointerLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })
-  }
-
-  const handleGitHubClick = () => {
-    if (project.githubUrl) {
-      window.open(project.githubUrl, '_blank', 'noopener,noreferrer')
-      return
-    }
-    onNotify?.(
-      `Repository link for ${project.title} is a placeholder — add the exact GitHub repo URL in src/data/portfolio.js.`
-    )
-  }
-
-  return (
-    <motion.article
-      ref={cardRef}
-      className={`glass-card project-card accent-${project.accent}`}
-      initial={{ opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.55, delay: index * 0.08 }}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={{
-        transform: reducedMotion
-          ? undefined
-          : `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-        '--glow-x': `${tilt.gx}%`,
-        '--glow-y': `${tilt.gy}%`,
-      }}
-    >
-      <div className="project-card-sheen" aria-hidden="true" />
-
-      <div className="project-card-header">
-        <span className="project-index">{project.number} / 04</span>
-        <span className="project-category">{project.category}</span>
-      </div>
-
-      <ProjectPreview projectId={project.id} />
-
-      <div className="project-card-body">
-        <h3>{project.title}</h3>
-        <p>{project.description}</p>
-
-        <ul className="tech-badge-list" aria-label={`Technologies used in ${project.title}`}>
-          {project.technologies.map((tech) => (
-            <li key={tech} className="tech-badge">
-              {tech}
-            </li>
-          ))}
-        </ul>
-
-        <div className="project-actions">
-          <button
-            type="button"
-            className="btn-card-action"
-            onClick={handleGitHubClick}
-            aria-label={
-              project.githubUrl
-                ? `View ${project.title} GitHub repository`
-                : `GitHub repository placeholder for ${project.title}`
-            }
-          >
-            <Github size={15} aria-hidden="true" />
-            <span>{project.githubUrl ? 'GitHub Repo' : 'Repo (Placeholder)'}</span>
-          </button>
-
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-card-action is-live"
-            >
-              <span>Live Demo</span>
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          )}
-
-          <button
-            type="button"
-            className="btn-card-detail"
-            onClick={() => onOpenDetail(project)}
-            aria-label={`View details for ${project.title}`}
-          >
-            <Info size={15} aria-hidden="true" />
-            <span>Details</span>
-          </button>
-        </div>
-      </div>
-    </motion.article>
-  )
-}
-
-export default function Projects({ onNotify }) {
+export default function Projects({ onNotify, index, select }) {
   const [selectedProject, setSelectedProject] = useState(null)
   const dialogRef = useRef(null)
 
@@ -174,31 +61,21 @@ export default function Projects({ onNotify }) {
     }
   }, [])
 
+  const project = PROJECTS[index]
   return (
-    <section className="section-pad projects-section" id="projects" aria-labelledby="projects-heading">
-      <SectionHeading
-        number="02"
-        eyebrow="SELECTED WORK"
-        title={
-          <span id="projects-heading">
-            Interactive <span className="gradient-text">Project Showcase.</span>
-          </span>
-        }
-        subtitle="A curated gallery of AI/ML, full-stack MERN, and web development builds focused on practical utility."
-      />
-
-      <div className="projects-grid">
-        {PROJECTS.map((project, index) => (
-          <TiltProjectCard
-            key={project.id}
-            project={project}
-            index={index}
-            onOpenDetail={setSelectedProject}
-            onNotify={onNotify}
-          />
-        ))}
+    <Chapter id="projects" number="02" title="Project archive" action={()=>setSelectedProject(project)} label="Inspect project">
+      <div className="archive-dial" aria-label="Choose a project">
+        {PROJECTS.map((entry,i)=><button key={entry.id} aria-label={entry.title}
+          aria-pressed={i===index} onClick={()=>select(i)}>{entry.number}</button>)}
       </div>
-
+      <div className="signal-copy" key={index} aria-live="polite">
+        <h3>{project.title.toLowerCase().replace(/^ai /,'AI ')}<span>.</span></h3>
+        <p>{project.description}</p>
+        <div className="engraving">{project.technologies.join('  /  ')}</div>
+      </div>
+      <button className="action-line" onClick={()=>setSelectedProject(project)}>
+        Explore project <ArrowUpRight size={18}/>
+      </button>
       <dialog
         ref={dialogRef}
         className="project-dialog"
@@ -255,6 +132,7 @@ export default function Projects({ onNotify }) {
             </div>
 
             <div className="dialog-footer">
+          {selectedProject.githubUrl && (
               <button
                 type="button"
                 className="btn-secondary"
@@ -270,9 +148,10 @@ export default function Projects({ onNotify }) {
               >
                 <Github size={16} aria-hidden="true" />
                 <span>
-                  {selectedProject.githubUrl ? 'View Repository' : 'GitHub Repo (Placeholder)'}
+                  {selectedProject.githubUrl ? 'View Repository' : 'GitHub Repo'}
                 </span>
               </button>
+          )}
 
               {selectedProject.liveUrl && (
                 <a
@@ -289,6 +168,6 @@ export default function Projects({ onNotify }) {
           </div>
         )}
       </dialog>
-    </section>
+    </Chapter>
   )
 }
