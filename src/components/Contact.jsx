@@ -25,13 +25,13 @@ function validateField(name, value) {
 }
 
 export default function Contact({ onNotify }) {
-  const [available,setAvailable]=useState(false)
+  const [available,setAvailable]=useState(null)
   useEffect(()=>{
     const controller=new AbortController()
     fetch('/api/contact',{signal:controller.signal})
       .then(response=>response.json())
       .then(data=>setAvailable(data.available===true))
-      .catch(()=>{})
+      .catch(()=>{if(!controller.signal.aborted) setAvailable(false)})
     return ()=>controller.abort()
   },[])
   const formId = useId()
@@ -63,7 +63,7 @@ export default function Contact({ onNotify }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if(sending) return
+    if(sending || !available) return
 
     const nextErrors = {
       name: validateField('name', values.name),
@@ -102,7 +102,7 @@ export default function Contact({ onNotify }) {
       setValues(INITIAL_VALUES)
       setTouched({name:false,email:false,message:false})
     } catch {
-      setStatusMessage('Sending could not be confirmed. Your draft is saved here. Copy it or try again later.')
+      setStatusMessage('Sending could not be confirmed. Your message is still in the form. Copy it or try again later.')
     } finally {
       setSending(false)
     }
@@ -122,15 +122,11 @@ export default function Contact({ onNotify }) {
 
   return <Chapter id="contact" number="07" title="Contact">
     <h3>Let's build<span>.</span></h3>
-    <p>I'm open to software engineering internships, AI collaborations and full-stack projects.</p>
-    <div className="switches">
-      <SocialLinks/>
-    </div>
-    {!available ? <p>For enquiries, message me on LinkedIn or Instagram.</p> : <details className="composer">
-      <summary id={formId+'-title'}>Send a message</summary>
+    <p>Have a project or opportunity in mind? Send me a message.</p>
+    <div className="composer">
           <form
             className="contact-form"
-            aria-labelledby={`${formId}-title`}
+            aria-label="Send Vihaan a message"
             onSubmit={handleSubmit}
             noValidate
           >
@@ -200,7 +196,7 @@ export default function Contact({ onNotify }) {
                 ref={messageRef}
                 id={`${formId}-message`}
                 name="message" maxLength={4000} disabled={sending}
-                rows={4}
+                rows={3}
                 enterKeyHint="send"
                 required
                 value={values.message}
@@ -219,7 +215,7 @@ export default function Contact({ onNotify }) {
             </div>
 
             <div className="form-actions">
-              <button disabled={sending} type="submit" className="btn-primary">
+              <button disabled={sending || !available} type="submit" className="btn-primary">
                 <Send size={15} aria-hidden="true" />
                 <span>{sending ? 'Sending…' : 'Send message'}</span>
               </button>
@@ -233,6 +229,7 @@ export default function Contact({ onNotify }) {
             </div>
 
             <div className="form-status-region" role="status" aria-live="polite">
+              {available===false && <p className="form-notice">Email is temporarily unavailable. Please message me on LinkedIn or Instagram.</p>}
               {statusMessage && <p className="form-notice">{statusMessage}</p>}
             </div>
 
@@ -240,6 +237,7 @@ export default function Contact({ onNotify }) {
               Resend processes your name, email and message for delivery.
             </p>
           </form>
-    </details>}
+    </div>
+    <div className="switches"><SocialLinks/></div>
   </Chapter>
 }

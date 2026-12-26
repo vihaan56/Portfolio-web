@@ -4,6 +4,11 @@ import { animate } from 'framer-motion'
 // Animate only explicit chapter jumps. Wheel, touch and keyboard scrolling stay native.
 export function useChapterNavigation() {
   useEffect(() => {
+    // React mounts the section targets after the initial fragment lookup.
+    const initial = document.getElementById(location.hash.slice(1))
+    if (initial?.matches('main > section')) {
+      window.scrollTo({top:Math.max(0,initial.offsetTop-86),behavior:'instant'})
+    }
     let transition
     const cancel = () => transition?.stop()
     const navigate = event => {
