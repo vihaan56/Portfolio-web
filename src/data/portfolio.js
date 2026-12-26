@@ -11,11 +11,10 @@ export const PROFILE = {
   ],
   githubUsername: 'vihaan56',
   githubUrl: 'https://github.com/vihaan56',
-  // Clearly marked placeholders — replace with real values before launch
-  linkedinUrl: null,
-  linkedinPlaceholderLabel: 'LinkedIn URL (Placeholder — add in src/data/portfolio.js)',
-  emailPlaceholder: null,
-  emailPlaceholderDisplay: 'email-placeholder@update-before-launch',
+  instagramUrl: 'https://www.instagram.com/_vihaan_chhabra_/',
+  linkedinUrl: 'https://www.linkedin.com/in/vihaan-chhabra-1b6670354/',
+  publicEmail: null,
+  portraitUrl: '/vihaan.jpg',
   resumeUrl: '/resume.pdf',
   education: {
     degree: 'B.Tech Computer Science Engineering (AI & ML)',

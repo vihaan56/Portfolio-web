@@ -1,6 +1,6 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Copy, Check, AlertCircle, Send } from 'lucide-react'
-import { PROFILE } from '../data/portfolio'
+import SocialLinks from './SocialLinks'
 import Chapter from './Chapter'
 
 const INITIAL_VALUES = { name: '', email: '', message: '' }
@@ -25,11 +25,21 @@ function validateField(name, value) {
 }
 
 export default function Contact({ onNotify }) {
+  const [available,setAvailable]=useState(false)
+  useEffect(()=>{
+    const controller=new AbortController()
+    fetch('/api/contact',{signal:controller.signal})
+      .then(response=>response.json())
+      .then(data=>setAvailable(data.available===true))
+      .catch(()=>{})
+    return ()=>controller.abort()
+  },[])
   const formId = useId()
   const [values, setValues] = useState(INITIAL_VALUES)
   const [touched, setTouched] = useState({ name: false, email: false, message: false })
   const [errors, setErrors] = useState({ name: '', email: '', message: '' })
   const [statusMessage, setStatusMessage] = useState('')
+  const [sending,setSending] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const nameRef = useRef(null)
@@ -51,8 +61,9 @@ export default function Contact({ onNotify }) {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if(sending) return
 
     const nextErrors = {
       name: validateField('name', values.name),
@@ -76,19 +87,25 @@ export default function Contact({ onNotify }) {
       return
     }
 
-    if (PROFILE.emailPlaceholder) {
-      const subject = encodeURIComponent(`Portfolio Inquiry from ${values.name.trim()}`)
-      const body = encodeURIComponent(
-        `Name: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`
-      )
-      window.location.href = `mailto:${PROFILE.emailPlaceholder}?subject=${subject}&body=${body}`
-      setStatusMessage('Opening your default email client with your drafted message.')
-      return
+    const website = e.currentTarget.elements.website.value
+    setSending(true)
+    setStatusMessage('Sending…')
+    try {
+      const response = await fetch('/api/contact', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...values, website}),
+        signal:AbortSignal.timeout(15000),
+      })
+      if(response.status!==202 || !(await response.json()).accepted) throw new Error()
+      setStatusMessage('Thank you. Your message was accepted for delivery.')
+      setValues(INITIAL_VALUES)
+      setTouched({name:false,email:false,message:false})
+    } catch {
+      setStatusMessage('Sending could not be confirmed. Your draft is saved here. Copy it or try again later.')
+    } finally {
+      setSending(false)
     }
-
-    setStatusMessage(
-      'Your draft is ready. Use Copy Draft to take it with you.'
-    )
   }
 
   const handleCopyDraft = async () => {
@@ -107,18 +124,17 @@ export default function Contact({ onNotify }) {
     <h3>Let's build<span>.</span></h3>
     <p>I'm open to software engineering internships, AI collaborations and full-stack projects.</p>
     <div className="switches">
-      <a className="action-line" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
-      {PROFILE.linkedinUrl && <a className="action-line" href={PROFILE.linkedinUrl}>LinkedIn ↗</a>}
-      {PROFILE.emailPlaceholder && <a className="action-line" href={'mailto:'+PROFILE.emailPlaceholder}>Email ↗</a>}
+      <SocialLinks/>
     </div>
-    <details className="composer">
-      <summary id={formId+'-title'}>Draft a message</summary>
+    {!available ? <p>For enquiries, message me on LinkedIn or Instagram.</p> : <details className="composer">
+      <summary id={formId+'-title'}>Send a message</summary>
           <form
             className="contact-form"
             aria-labelledby={`${formId}-title`}
             onSubmit={handleSubmit}
             noValidate
           >
+            <input type="text" name="website" hidden tabIndex={-1} autoComplete="off"/>
             <div className="form-field">
               <label htmlFor={`${formId}-name`}>
                 Name <span aria-hidden="true">*</span>
@@ -126,7 +142,7 @@ export default function Contact({ onNotify }) {
               <input
                 ref={nameRef}
                 id={`${formId}-name`}
-                name="name"
+                name="name" maxLength={100} disabled={sending}
                 type="text"
                 autoComplete="name"
                 enterKeyHint="next"
@@ -153,7 +169,7 @@ export default function Contact({ onNotify }) {
               <input
                 ref={emailRef}
                 id={`${formId}-email`}
-                name="email"
+                name="email" maxLength={254} disabled={sending}
                 type="email"
                 autoComplete="email"
                 autoCorrect="off"
@@ -183,7 +199,7 @@ export default function Contact({ onNotify }) {
               <textarea
                 ref={messageRef}
                 id={`${formId}-message`}
-                name="message"
+                name="message" maxLength={4000} disabled={sending}
                 rows={4}
                 enterKeyHint="send"
                 required
@@ -203,9 +219,9 @@ export default function Contact({ onNotify }) {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary">
+              <button disabled={sending} type="submit" className="btn-primary">
                 <Send size={15} aria-hidden="true" />
-                <span>Validate &amp; Prepare Message</span>
+                <span>{sending ? 'Sending…' : 'Send message'}</span>
               </button>
 
               {values.message.trim().length > 0 && (
@@ -221,9 +237,9 @@ export default function Contact({ onNotify }) {
             </div>
 
             <p className="form-honesty-note">
-              {PROFILE.emailPlaceholder ? 'Opens your email app.' : 'Copy your draft to use in a message. This form does not send email.'}
+              Resend processes your name, email and message for delivery.
             </p>
           </form>
-    </details>
+    </details>}
   </Chapter>
 }

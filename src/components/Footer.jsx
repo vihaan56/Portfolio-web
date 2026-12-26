@@ -1,7 +1,8 @@
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react'
+import SocialLinks from './SocialLinks'
+import { ArrowUp } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
 
-export default function Footer({ onNotify }) {
+export default function Footer() {
   const year = new Date().getFullYear()
 
   const handleBackToTop = () => {
@@ -22,53 +23,7 @@ export default function Footer({ onNotify }) {
         </div>
 
         <nav className="footer-links" aria-label="Footer social and contact">
-          <a
-            href={PROFILE.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-link"
-          >
-            <Github size={15} aria-hidden="true" />
-            <span>GitHub</span>
-          </a>
-
-          {PROFILE.linkedinUrl && (
-          <button
-            type="button"
-            className="footer-link"
-            onClick={() => {
-              if (PROFILE.linkedinUrl) {
-                window.open(PROFILE.linkedinUrl, '_blank', 'noopener,noreferrer')
-              } else {
-                onNotify?.(
-                  'LinkedIn URL is a placeholder — update linkedinUrl in src/data/portfolio.js.'
-                )
-              }
-            }}
-          >
-            <Linkedin size={15} aria-hidden="true" />
-            <span>LinkedIn</span>
-          </button>
-          )}
-
-          {PROFILE.emailPlaceholder && (
-          <button
-            type="button"
-            className="footer-link"
-            onClick={() => {
-              if (PROFILE.emailPlaceholder) {
-                window.location.href = `mailto:${PROFILE.emailPlaceholder}`
-              } else {
-                onNotify?.(
-                  `Email is a placeholder (${PROFILE.emailPlaceholderDisplay}) — update emailPlaceholder in src/data/portfolio.js.`
-                )
-              }
-            }}
-          >
-            <Mail size={15} aria-hidden="true" />
-            <span>Email</span>
-          </button>
-          )}
+          <SocialLinks footer/>
         </nav>
 
         <div className="footer-right-col">

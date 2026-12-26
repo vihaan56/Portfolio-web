@@ -196,3 +196,9 @@
 @media(prefers-reduced-motion:reduce){
   .chapter:last-child {min-height:calc(100svh - 86px)}
 }
+.portrait {float:right;width:clamp(96px,11vw,164px);height:auto;aspect-ratio:1;overflow:hidden;margin:0 0 14px 20px;border-radius:50%;outline:1px solid #ff995e88;outline-offset:5px}
+.footer-links {flex-wrap:wrap}
+#contact .action-line {gap:8px}
+@media(max-width:760px){.portrait {width:78px;margin-right:5px}}
+
+.portrait img {width:100%;height:100%;object-fit:cover;transform:scale(1.72);transform-origin:49% 35%}

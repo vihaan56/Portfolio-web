@@ -16,13 +16,10 @@ npm run build
 npm run preview
 ```
 
-## Before Launching (Placeholders to Replace)
+## Profile and contact
 
-All personal links and placeholders are centralized in `src/data/portfolio.js`:
+Set `PROFILE.instagramUrl`, `PROFILE.linkedinUrl` and `PROFILE.portraitUrl` in `src/data/portfolio.js`. Use a path such as `/portrait.webp` for a file in `public/`. Empty values stay hidden. Only set `PROFILE.publicEmail` if the address should be displayed publicly.
 
-1. **Email Address**: Set `PROFILE.emailPlaceholder` to your real email address (currently `null`).
-2. **LinkedIn Profile**: Set `PROFILE.linkedinUrl` to your real LinkedIn URL (currently `null`).
-3. **Resume PDF**: Place your real resume PDF at `public/resume.pdf` to enable direct downloads from the Hero CTA.
-4. **Project GitHub Repositories**: Replace `githubUrl: null` on each project in `PROJECTS` with the exact repository URLs.
-5. **Contact Form Backend**: Connect the form in `src/components/Contact.jsx` to a working backend or form service (e.g., Formspree, Web3Forms, or a custom API) if you want direct web submissions instead of `mailto:` / draft copy.
-6. **Domain & Sitemap**: Update `public/robots.txt` and `public/sitemap.xml` with your production domain once deployed.
+The contact form posts to `api/contact.js`. Set the server-only Vercel variables `CONTACT_RECIPIENT` and `RESEND_API_KEY` and redeploy. Set `CONTACT_FROM` for a verified Resend domain. The default onboarding sender is for testing with your own account email. Submit a test message and verify receipt and reply-to. A provider acknowledgement alone does not prove inbox delivery.
+
+Run `node --test tests/contact.test.js` for offline validation. Use `vercel dev` to run the API locally. Vite preview only serves the frontend.
