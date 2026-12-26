@@ -205,3 +205,19 @@
 .business-link {color:#ffab76;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#ffab7680}
 .business-link svg {vertical-align:middle}
 .business-link:hover {color:white}
+#brand-buddies h3 {font-size:clamp(40px,5.55vw,96px)}
+#brand-buddies p {margin:14px 0}
+.agency-services {display:flex;flex-wrap:wrap;gap:0 20px;margin:18px 0 22px}
+.agency-services a {display:inline-flex;align-items:center;gap:6px;font:13px var(--font-mono);padding:9px 0;border-bottom:1px solid #ffffff40}
+.agency-services svg {color:#ff9d5f}
+.agency-visit {background:#ff9858;color:#161009;padding:14px 22px;border-radius:40px;display:inline-flex;align-items:center;gap:18px;font-size:14px;font-weight:700;transition:background .25s}
+#brand-buddies .agency-visit:hover {color:#161009;background:#ffbf94}
+@media(max-width:1060px){.nav-list{gap:1rem}.nav-link{font-size:13px}}
+@media(max-width:940px){.nav-desktop{display:none}.menu-toggle{display:inline-flex}}
+@media(max-width:760px){
+  #brand-buddies h3 {font-size:clamp(32px,8vw,46px)}
+  #brand-buddies p {font-size:13px;line-height:1.45;margin:10px 0}
+  .agency-services {margin:10px 0 15px;gap:0 12px}
+  .agency-services a {font-size:11px;padding:7px 0}
+  .agency-visit {font-size:13px;padding:10px 16px}
+}

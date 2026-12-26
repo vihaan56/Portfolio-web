@@ -11,6 +11,7 @@ import Projects from './components/Projects'
 import TechStack from './components/TechStack'
 import Journey from './components/Journey'
 import DevActivity from './components/DevActivity'
+import BrandBuddies from './components/BrandBuddies'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
@@ -66,6 +67,7 @@ export default function App() {
           <TechStack index={skill} select={setSkill} />
           <Journey index={step} select={setStep} />
           <DevActivity />
+          <BrandBuddies />
           <Contact onNotify={handleNotify} />
         </main>
 

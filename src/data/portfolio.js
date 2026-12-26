@@ -33,6 +33,7 @@ export const NAV_ITEMS = [
   { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'skills', label: 'Skills', href: '#skills' },
   { id: 'journey', label: 'Journey', href: '#journey' },
+  { id: 'brand-buddies', label: 'Brand Buddies', href: '#brand-buddies' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ]
 

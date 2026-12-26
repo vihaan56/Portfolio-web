@@ -120,7 +120,7 @@ export default function Contact({ onNotify }) {
     }
   }
 
-  return <Chapter id="contact" number="06" title="Contact">
+  return <Chapter id="contact" number="07" title="Contact">
     <h3>Let's build<span>.</span></h3>
     <p>I'm open to software engineering internships, AI collaborations and full-stack projects.</p>
     <div className="switches">

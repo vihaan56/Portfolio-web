@@ -9,6 +9,7 @@ const shots = [
   /* lattice */   [ -6,  -4,   65, -29,   2.38,  25,   51, -1],
   /* spindle */   [  4,   5,  -42,  42,   2.62, -10,   42,  1],
   /* waveform */  [ -9,   3,   58,  -9,   2.53,  16,   40, -1],
+  /* monogram */  [ -9,  -3,   33,  14,   2.54,   0,   40,  0],
   /* signature */ [  0,   0,  -17,   6,   3.35,   0,   46,  0],
 ]
 const rad = Math.PI/180
@@ -51,10 +52,12 @@ export function sampleCamera(progress,mobile=false){
   const closeDepth=(close+(mobile?.76:0))*Math.cos((yaw+sweep*travel)*rad)*Math.cos((pitch+lift*travel)*rad)
   const z=-spacing*i+(last || u<=reach ? depth : mix(closeDepth,4.15*Math.cos(next[0]*rad)*Math.cos(next[1]*rad)-spacing,pass))
   const focus=(depth-z)/spacing
+  // Arc over the lettering, then roll through the opening between the Bs.
+  const splitRoll=i===6 ? Math.sin(pass*Math.PI)*32 - Math.sin(orbit*Math.PI)*9 : 0
   const framing=1-ease(u,entrance?.14:.36,.61)*(1-ease(u,.67,.97))
   return {
     x,y,z,focus,
-    roll:rad*travel*mix((entrance?-5:0)*(1-orbit)+roll*orbit,0,release),
+    roll:rad*travel*(mix((entrance?-5:0)*(1-orbit)+roll*orbit,0,release)+splitRoll),
     fov:mix(mix(49,lens,push),49,release)+bank*(i===3?12:7),
     offset:last?1:framing,
   }

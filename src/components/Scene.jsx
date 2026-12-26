@@ -1,3 +1,4 @@
+import BrandMark, { BrandPortal } from './BrandMark'
 import { Studio, AdaptiveResolution } from './Studio'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { Component, useEffect, useMemo, useRef, useState } from 'react'
@@ -135,7 +136,7 @@ function Metal({ geometry, finish, z=0 }) {
 // The shell, turbine, heat sink, drive train, wiring loom and terminal share an axis.
 const chambers = [
   [84,.69,.23,1.02], [30,.34,-.32,.62], [12,.12,.02,1.18],
-  [96,-.55,.31,.54], [24,.81,-.18,.92], [48,-.38,.11,.69], [72,.5,.32,1.2]
+  [96,-.55,.31,.54], [24,.81,-.18,.92], [48,-.38,.11,.69], [0,0,0,0], [72,.5,.32,1.2]
 ]
 
 function makeMachine() {
@@ -156,7 +157,7 @@ function makeMachine() {
     tracks:bank(4,1.14,2.32,.027,.04,0,Math.PI/2),
     bundle:bank(12,1.8,.065,.09,3.4,.36),
     relay:bank(12,1.64,.89,.51,.86,0),
-    fans:chambers.map(([count,pitch,sweep],i)=>[0,5,6].includes(i)?bank(count,1.94,1.43,10.7/count,.08,pitch,sweep):null),
+    fans:chambers.map(([count,pitch,sweep],i)=>[0,5,7].includes(i)?bank(count,1.94,1.43,10.7/count,.08,pitch,sweep):null),
   }
 }
 
@@ -213,10 +214,11 @@ function Chamber({machine:m,index:i,selection,reduced}) {
         <Metal geometry={m.marks} finish={1.6} z={.22}/>
       </group>)}
       {i===5 && <group scale={1.36}><Metal geometry={m.bundle} finish={-1.8}/><Metal geometry={m.fans[i]} finish={.9}/></group>}
-      {i===6 && <><Metal geometry={m.fans[6]} finish={.8}/><Metal geometry={m.filament} finish={-1.6}/><Halo radius={1.22} z={.1}/></>}
+      {i===6 && <BrandPortal/>}
+      {i===7 && <><Metal geometry={m.fans[7]} finish={.8}/><Metal geometry={m.filament} finish={-1.6}/><Halo radius={1.22} z={.1}/></>}
     </group>
     {i>0 && <group name="display">
-      {i===6?<Signature/>:<Instruments index={i} selection={selection} reduced={reduced}/>}
+      {i===6?<BrandMark/>:i===7?<Signature/>:<Instruments index={i} selection={selection} reduced={reduced}/>}
     </group>}
     {i===0 && <group name="iris"><Metal geometry={m.iris} finish={.55} z={-.23}/></group>}
     <Metal geometry={m.struts} finish={.34} z={-spacing/2}/>
@@ -321,10 +323,23 @@ function Machine({expanded,reduced,selection}) {
       if(i>0){
         const display=gate.getObjectByName('display')
         const shift=subjectOffset(p,i)
-        display.visible=p>i-1.5 && (i===6 || p<i+.68)
+        display.visible=p>i-1.5 && (i===7 || p<i+.68)
         display.scale.setScalar(THREE.MathUtils.smoothstep(p,i-1.5,i-1.03)*(i===4?.75:1)*(mobile?Math.min(.52,width/height*1.06):Math.min(.94,width/height*.54)))
         display.position.x=shift
         display.rotation.y=shift*.25
+        if(i===6 && display.visible){
+          const split=THREE.MathUtils.smootherstep(p,6.31,6.63)
+          const reveal=1-THREE.MathUtils.smootherstep(p,5.67,5.99)
+          const mark=display.getObjectByName('monogram')
+          mark.children.forEach((letter,j)=>{
+            const side=j===0?-1:1
+            letter.position.x=side*(.57+split*4+reveal*1.6)
+            letter.rotation.y=side*(split*1.35-reveal*1.56)
+            letter.position.y=side*reveal*.65
+          })
+          mark.rotation.y=reduced?0:Math.sin(s.t*.7)*.12
+          fan.rotation.z=.16*s.t+split*1.9-reveal*1.9
+        }
       }
       if(i===0){
         const iris=gate.getObjectByName('iris')
