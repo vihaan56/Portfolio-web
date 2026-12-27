@@ -26,7 +26,7 @@ function makeLetter(){
 export default function BrandMark(){
   const letter=useMemo(makeLetter,[])
   return <group name="monogram">
-    {[-1,1].map(side=><group key={side} position-x={side*.57}>
+    {[-1,1].map(side=><group key={side} position-x={side*.57} scale-x={-side}>
       <mesh geometry={letter}>
         <meshStandardMaterial color={side<0?'#fff2db':'#ff8238'} metalness={.68} roughness={.23}
           emissive={side<0?'#362a1a':'#662103'}/>
